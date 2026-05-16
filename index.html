@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif KPK & FPB</title>
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --success-color: #2ECC71;
+            --dark-color: #2C3E50;
+            --light-color: #F8F9FA;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #EBF2FA;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            color: var(--dark-color);
+            margin-top: 0;
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--light-color);
+            padding-bottom: 10px;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            color: #7F8C8D;
+            margin-bottom: 20px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background-color: var(--light-color);
+            border: 2px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+
+        .option-btn:hover {
+            background-color: #EDF2F7;
+            border-color: #CBD5E0;
+        }
+
+        .option-btn.selected {
+            background-color: #EBF8FF;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .navigation {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .next-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .next-btn:hover {
+            background-color: #357ABD;
+        }
+
+        .next-btn:disabled {
+            background-color: #BDC3C7;
+            cursor: not-allowed;
+        }
+
+        /* Result Screen Styling */
+        .result-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .score-box {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--success-color);
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background-color: var(--dark-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .restart-btn:hover {
+            background-color: #1A252F;
+        }
+
+        .hide {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <!-- Quiz Screen -->
+    <div id="quiz-screen">
+        <div class="progress-text">Soal <span id="current-question-num">1</span> dari <span id="total-questions-num">10</span></div>
+        <h2 id="question-text">Loading pertanyaan...</h2>
+        
+        <div class="options-container" id="options-container">
+            <!-- Pilihan jawaban akan di-render via JavaScript -->
+        </div>
+
+        <div class="navigation">
+            <button id="next-btn" class="next-btn" disabled>Selanjutnya</button>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="result-screen hide">
+        <h2>Kuis Selesai!</h2>
+        <p>Terima kasih telah menyelesaikan kuis KPK dan FPB.</p>
+        <div class="score-box" id="score-text">Skor Anda: 0 dari 10</div>
+        <button id="restart-btn" class="restart-btn">Coba Lagi</button>
+    </div>
+</div>
+
+<script>
+    // Data 10 Soal KPK dan FPB tingkat SD
+    const quizData = [
+        {
+            question: "Kelipatan persekutuan terkecil (KPK) dari 4 dan 6 adalah...",
+            options: ["12", "18", "24", "36"],
+            correct: 0 // Indeks dari pilihan jawaban yang benar (12)
+        },
+        {
+            question: "Faktor persekutuan terbesar (FPB) dari 12 dan 18 adalah...",
+            options: ["2", "3", "6", "9"],
+            correct: 2 // (6)
+        },
+        {
+            question: "KPK dari bilangan 8 dan 12 adalah...",
+            options: ["16", "24", "32", "48"],
+            correct: 1 // (24)
+        },
+        {
+            question: "FPB dari bilangan 15 dan 25 adalah...",
+            options: ["3", "5", "10", "15"],
+            correct: 1 // (5)
+        },
+        {
+            question: "Lampu A menyala setiap 3 menit sekali, Lampu B setiap 4 menit sekali. Setiap berapa menit kedua lampu akan menyala bersamaan?",
+            options: ["6 menit", "12 menit", "24 menit", "36 menit"],
+            correct: 1 // (12 menit)
+        },
+        {
+            question: "Ibu memiliki 20 kue cokelat dan 30 kue keju. Kue-kue tersebut akan dibagikan ke dalam kotak dengan jumlah sama banyak. Berapa kotak paling banyak yang bisa dibuat Ibu?",
+            options: ["5 kotak", "10 kotak", "15 kotak", "20 kotak"],
+            correct: 1 // (10 kotak)
+        },
+        {
+            question: "FPB dari tiga bilangan yaitu 24, 36, dan 48 adalah...",
+            options: ["6", "12", "18", "24"],
+            correct: 1 // (12)
+        },
+        {
+            question: "KPK dari bilangan 10, 15, dan 20 adalah...",
+            options: ["30", "45", "60", "120"],
+            correct: 2 // (60)
+        },
+        {
+            question: "Beni berenang setiap 6 hari sekali dan Edo setiap 8 hari sekali. Jika hari ini mereka berenang bersama, berapa hari lagi mereka akan berenang bersamaan kembali?",
+            options: ["14 hari", "24 hari", "48 hari", "56 hari"],
+            correct: 1 // (24 hari)
+        },
+        {
+            question: "Faktor persekutuan terbesar (FPB) dari 45 dan 60 adalah...",
+            options: ["5", "15", "30", "45"],
+            correct: 1 // (15)
+        }
+    ];
+
+    // State Aplikasi
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedAnswerIndex = null;
+
+    // DOM Elements
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const currentQuestionNum = document.getElementById('current-question-num');
+    const totalQuestionsNum = document.getElementById('total-questions-num');
+    const nextBtn = document.getElementById('next-btn');
+    const scoreText = document.getElementById('score-text');
+    const restartBtn = document.getElementById('restart-btn');
+
+    // Inisialisasi Kuis
+    function startQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        totalQuestionsNum.textContent = quizData.length;
+        resultScreen.classList.add('hide');
+        quizScreen.classList.remove('hide');
+        loadQuestion();
+    }
+
+    // Memuat Soal ke Layar
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = quizData[currentQuestionIndex];
+        
+        currentQuestionNum.textContent = currentQuestionIndex + 1;
+        questionText.textContent = currentQuestion.question;
+
+        // Render tombol pilihan jawaban
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.classList.add('option-btn');
+            
+            // Konversi index ke huruf A, B, C, D
+            const optionLetter = String.fromCharCode(65 + index); // 65 adalah ASCII untuk 'A'
+            button.textContent = `${optionLetter}. ${option}`;
+            
+            button.addEventListener('click', () => selectAnswer(index, button));
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    // Reset state setiap ganti soal
+    function resetState() {
+        selectedAnswerIndex = null;
+        nextBtn.disabled = true;
+        optionsContainer.innerHTML = '';
+        
+        // Ubah teks tombol menjadi "Selesai" jika sudah di soal terakhir
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextBtn.textContent = 'Selesai';
+        } else {
+            nextBtn.textContent = 'Selanjutnya';
+        }
+    }
+
+    // Aksi saat user memilih jawaban
+    function selectAnswer(index, selectedButton) {
+        selectedAnswerIndex = index;
+        
+        // Hapus class 'selected' dari semua tombol pilihan
+        const buttons = optionsContainer.querySelectorAll('.option-btn');
+        buttons.forEach(btn => btn.classList.remove('selected'));
+        
+        // Tambahkan class 'selected' ke tombol yang dipilih
+        selectedButton.classList.add('selected');
+        
+        // Aktifkan tombol selanjutnya
+        nextBtn.disabled = false;
+    }
+
+    // Aksi tombol Selanjutnya / Selesai
+    nextBtn.addEventListener('click', () => {
+        // Cek jawaban
+        if (selectedAnswerIndex === quizData[currentQuestionIndex].correct) {
+            score++;
+        }
+
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    });
+
+    // Menampilkan layar hasil skor akhir
+    function showResult() {
+        quizScreen.classList.add('hide');
+        resultScreen.classList.remove('hide');
+        scoreText.textContent = `Skor Anda: ${score} dari ${quizData.length}`;
+    }
+
+    // Aksi reset kuis
+    restartBtn.addEventListener('click', startQuiz);
+
+    // Jalankan kuis pertama kali saat halaman dimuat
+    startQuiz();
+</script>
+
+</body>
+</html>
